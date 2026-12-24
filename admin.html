@@ -32,20 +32,38 @@
     .top-bar h1 { font-size: 19px; color: #fbbf24; font-weight: 800; }
     .top-bar p { font-size: 12px; color: #94a3b8; margin-top: 3px; }
     .lock-btn { background: #334155; color: #fff; border: none; padding: 6px 10px; border-radius: 8px; font-size: 11px; font-weight: 700; cursor: pointer; }
-    .nav-tabs { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
-    .tab-btn { padding: 8px 14px; border-radius: 10px; border: none; font-size: 13px; font-weight: 700; cursor: pointer; background: #1e293b; color: #cbd5e1; }
+    .nav-tabs { display: flex; gap: 6px; margin-top: 14px; flex-wrap: wrap; }
+    .tab-btn { padding: 8px 12px; border-radius: 10px; border: none; font-size: 12px; font-weight: 700; cursor: pointer; background: #1e293b; color: #cbd5e1; }
     .tab-btn.active { background: #f59e0b; color: #0f172a; }
 
     .card { background: #fff; border-radius: 16px; padding: 18px; margin-bottom: 16px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
-    .card h2 { font-size: 16px; margin-bottom: 14px; color: #0f172a; }
+    .card h2 { font-size: 16px; margin-bottom: 12px; color: #0f172a; }
     .input, select, textarea { width: 100%; padding: 12px; margin-bottom: 12px; border: 1px solid #cbd5e1; border-radius: 10px; font-size: 14px; background: #fff; outline: none; }
     .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+    .toggle-row {
+      display: flex; justify-content: space-between; align-items: center;
+      background: #f1f5f9; padding: 11px 12px; border-radius: 10px; margin-bottom: 12px; font-size: 13px; font-weight: 700;
+    }
+    .toggle-row input[type="checkbox"] { width: 20px; height: 20px; accent-color: #0f172a; cursor: pointer; }
 
     .upload-box { border: 2px dashed #cbd5e1; border-radius: 12px; padding: 14px; text-align: center; margin-bottom: 12px; background: #f8fafc; cursor: pointer; }
     .upload-box img { max-width: 100%; max-height: 160px; border-radius: 8px; margin-top: 8px; display: none; object-fit: cover; }
 
-    .btn-primary { width: 100%; padding: 14px; background: #0f172a; color: #fbbf24; border: none; border-radius: 12px; font-size: 15px; font-weight: 800; cursor: pointer; }
-    .btn-primary:disabled { opacity: 0.6; }
+    .btn-primary { width: 100%; padding: 13px; background: #0f172a; color: #fbbf24; border: none; border-radius: 12px; font-size: 14px; font-weight: 800; cursor: pointer; }
+    .btn-green { width: 100%; padding: 13px; background: #15803d; color: #fff; border: none; border-radius: 12px; font-size: 14px; font-weight: 800; cursor: pointer; }
+    .btn-primary:disabled, .btn-green:disabled { opacity: 0.6; }
+
+    .pick-list {
+      max-height: 220px; overflow-y: auto; border: 1px solid #cbd5e1;
+      border-radius: 10px; padding: 8px; margin-bottom: 12px; background: #f8fafc;
+    }
+    .pick-item {
+      display: flex; align-items: center; gap: 10px; padding: 8px 6px;
+      border-bottom: 1px solid #e2e8f0; font-size: 13px; font-weight: 600;
+    }
+    .pick-item:last-child { border-bottom: none; }
+    .pick-item input { width: 18px; height: 18px; accent-color: #0f172a; }
 
     .list-item { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid #f1f5f9; gap: 10px; }
     .list-item:last-child { border-bottom: none; }
@@ -71,7 +89,7 @@
   <div id="pinOverlay">
     <div class="pin-card">
       <h2>🔒 AS MARBLE Admin</h2>
-      <p>Enter your 4-digit PIN to unlock</p>
+      <p>Enter your PIN to unlock</p>
       <input type="password" id="pinInput" class="pin-input" maxlength="6" placeholder="••••" inputmode="numeric" />
       <button class="btn-primary" onclick="checkPin()">Unlock Panel</button>
     </div>
@@ -81,7 +99,7 @@
     <div class="top-bar-row">
       <div>
         <h1>AS MARBLE WORK — Admin</h1>
-        <p>Marble, Handicrafts, Categories & Inquiries</p>
+        <p>Marble, Handicrafts, Categories, Inquiries & Store</p>
       </div>
       <button class="lock-btn" onclick="lockAdmin()">🔒 Lock</button>
     </div>
@@ -89,6 +107,7 @@
       <button class="tab-btn active" onclick="switchTab('stock', this)">Stock & Add</button>
       <button class="tab-btn" onclick="switchTab('cats', this)">Categories</button>
       <button class="tab-btn" onclick="switchTab('inquiries', this)">Inquiries</button>
+      <button class="tab-btn" onclick="switchTab('store', this)">Store</button>
     </div>
   </div>
 
@@ -110,7 +129,7 @@
       <div class="upload-box" onclick="document.getElementById('galleryInput').click()">
         <div style="font-weight:700; font-size:13px; color:#0f172a;">📷 Tap to Select Photo from Gallery</div>
         <div style="font-size:11px; color:#64748b; margin-top:2px;">Direct phone photo upload</div>
-        <input type="file" id="galleryInput" accept="image/*" style="display:none" onchange="handleImageSelect(event)" />
+        <input type="file" id="galleryInput" accept="image/*" style="display:none" onchange="handleImageSelect(event, 'prod')" />
         <img id="previewImg" alt="Preview" />
       </div>
       <textarea id="prodDesc" rows="2" placeholder="Description (polish, size, thickness, carving...)"></textarea>
@@ -144,32 +163,69 @@
     </div>
   </div>
 
+  <!-- TAB 4: STORE SETTINGS -->
+  <div id="tab-store" class="section">
+    <!-- Security & WhatsApp -->
+    <div class="card">
+      <h2>🔐 Security & WhatsApp Number</h2>
+      <label style="font-size:12px; font-weight:700; color:#475569;">WhatsApp Inquiry Number (with 91, no +)</label>
+      <input type="tel" id="storeWhatsapp" class="input" placeholder="e.g. 919876543210" />
+      <label style="font-size:12px; font-weight:700; color:#475569;">Change Admin PIN (4–6 digits)</label>
+      <input type="password" id="storePin" class="input" maxlength="6" inputmode="numeric" placeholder="New Admin PIN" />
+      <button class="btn-primary" onclick="saveStoreBasic()">Save PIN & WhatsApp</button>
+    </div>
+
+    <!-- Offer Banner -->
+    <div class="card">
+      <h2>🎉 Offer Home Banner (Gallery + On/Off)</h2>
+      <div class="toggle-row">
+        <span>Show Offer Banner on Home</span>
+        <input type="checkbox" id="bannerEnabled" />
+      </div>
+      <input type="text" id="bannerText" class="input" placeholder="Banner Text (e.g. New Makrana Albeta Lots Ready!)" />
+      <div class="upload-box" onclick="document.getElementById('bannerInput').click()">
+        <div style="font-weight:700; font-size:13px; color:#0f172a;">🖼 Choose Offer Banner from Gallery</div>
+        <input type="file" id="bannerInput" accept="image/*" style="display:none" onchange="handleImageSelect(event, 'banner')" />
+        <img id="bannerPreview" alt="Banner Preview" />
+      </div>
+      <button class="btn-green" onclick="saveBanner()">Save Offer Banner</button>
+    </div>
+
+    <!-- Special Item Card -->
+    <div class="card">
+      <h2>✨ Special Collection Card (On/Off)</h2>
+      <div class="toggle-row">
+        <span>Show Special Card on Home</span>
+        <input type="checkbox" id="specialEnabled" />
+      </div>
+      <input type="text" id="specialTitle" class="input" placeholder="Card Heading (e.g. 🔥 TODAY SPECIAL)" />
+      <input type="text" id="specialSub" class="input" placeholder="Subtitle (e.g. Direct Factory Rates)" />
+      <div style="font-size:12px; font-weight:700; color:#475569; margin-bottom:6px;">Select 3–4 items to highlight:</div>
+      <div class="pick-list" id="specialPickList"><p style="font-size:12px; color:#64748b;">Loading items...</p></div>
+      <button class="btn-primary" onclick="saveSpecialCard()">Save Special Card</button>
+    </div>
+
+    <!-- Customer Notification -->
+    <div class="card">
+      <h2>🔔 Customer Notification (With Image)</h2>
+      <div class="toggle-row">
+        <span>Show Notification Popup to Customers</span>
+        <input type="checkbox" id="notifEnabled" />
+      </div>
+      <input type="text" id="notifTitle" class="input" placeholder="Notification Title (e.g. Fresh Stock Alert!)" />
+      <textarea id="notifMessage" rows="2" placeholder="Message for customers..."></textarea>
+      <div class="upload-box" onclick="document.getElementById('notifInput').click()">
+        <div style="font-weight:700; font-size:13px; color:#0f172a;">📷 Choose Notification Image from Gallery</div>
+        <input type="file" id="notifInput" accept="image/*" style="display:none" onchange="handleImageSelect(event, 'notif')" />
+        <img id="notifPreview" alt="Notification Preview" />
+      </div>
+      <button class="btn-green" onclick="saveNotification()">Send / Save Notification</button>
+    </div>
+  </div>
+
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getFirestore, collection, getDocs, addDoc, updateDoc, deleteDoc, doc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-
-    // ⚠️ Yahan apna Admin PIN set kar sakte hain (default: 1234)
-    const ADMIN_PIN = "1234";
-
-    if (sessionStorage.getItem("as_marble_unlocked") === "yes") {
-      document.getElementById("pinOverlay").style.display = "none";
-    }
-
-    window.checkPin = () => {
-      const val = document.getElementById("pinInput").value.trim();
-      if (val === ADMIN_PIN) {
-        sessionStorage.setItem("as_marble_unlocked", "yes");
-        document.getElementById("pinOverlay").style.display = "none";
-      } else {
-        alert("Galat PIN! Dobara koshish karein.");
-      }
-    };
-
-    window.lockAdmin = () => {
-      sessionStorage.removeItem("as_marble_unlocked");
-      document.getElementById("pinInput").value = "";
-      document.getElementById("pinOverlay").style.display = "flex";
-    };
+    import { getFirestore, collection, getDocs, getDoc, setDoc, addDoc, updateDoc, deleteDoc, doc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyASNpSAH_61UHikJX5OWTQ7AY0-UcoJIZU",
@@ -183,10 +239,77 @@
 
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
+    const storeRef = doc(db, "settings", "store");
 
+    let adminPin = "1234";
     let categories = [];
     let products = [];
-    let currentBase64Image = "";
+    let storeData = {};
+    let prodBase64 = "";
+    let bannerBase64 = "";
+    let notifBase64 = "";
+
+    async function loadStoreSettings() {
+      try {
+        const snap = await getDoc(storeRef);
+        storeData = snap.exists() ? snap.data() : {};
+        if (storeData.adminPin) adminPin = String(storeData.adminPin);
+
+        document.getElementById("storeWhatsapp").value = storeData.whatsapp || "";
+        document.getElementById("storePin").value = adminPin;
+
+        const b = storeData.banner || {};
+        document.getElementById("bannerEnabled").checked = !!b.enabled;
+        document.getElementById("bannerText").value = b.text || "";
+        if (b.image) {
+          bannerBase64 = b.image;
+          const bp = document.getElementById("bannerPreview");
+          bp.src = b.image; bp.style.display = "inline-block";
+        }
+
+        const sp = storeData.specialCard || {};
+        document.getElementById("specialEnabled").checked = !!sp.enabled;
+        document.getElementById("specialTitle").value = sp.title || "";
+        document.getElementById("specialSub").value = sp.subtitle || "";
+
+        const n = storeData.notification || {};
+        document.getElementById("notifEnabled").checked = !!n.enabled;
+        document.getElementById("notifTitle").value = n.title || "";
+        document.getElementById("notifMessage").value = n.message || "";
+        if (n.image) {
+          notifBase64 = n.image;
+          const np = document.getElementById("notifPreview");
+          np.src = n.image; np.style.display = "inline-block";
+        }
+        renderSpecialPickList();
+      } catch (e) {
+        console.error("Store settings load error:", e);
+      }
+    }
+
+    if (sessionStorage.getItem("as_marble_unlocked") === "yes") {
+      document.getElementById("pinOverlay").style.display = "none";
+    }
+
+    window.checkPin = async () => {
+      try {
+        const snap = await getDoc(storeRef);
+        if (snap.exists() && snap.data().adminPin) adminPin = String(snap.data().adminPin);
+      } catch (_) {}
+      const val = document.getElementById("pinInput").value.trim();
+      if (val === adminPin) {
+        sessionStorage.setItem("as_marble_unlocked", "yes");
+        document.getElementById("pinOverlay").style.display = "none";
+      } else {
+        alert("Galat PIN! Dobara koshish karein.");
+      }
+    };
+
+    window.lockAdmin = () => {
+      sessionStorage.removeItem("as_marble_unlocked");
+      document.getElementById("pinInput").value = "";
+      document.getElementById("pinOverlay").style.display = "flex";
+    };
 
     window.switchTab = (tab, btn) => {
       document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
@@ -194,9 +317,11 @@
       document.getElementById('tab-' + tab).classList.add('active');
       btn.classList.add('active');
       if (tab === 'inquiries') loadInquiries();
+      if (tab === 'store') { renderSpecialPickList(); }
     };
 
-    window.handleImageSelect = (e) => {
+    // Universal Gallery Image Compressor
+    window.handleImageSelect = (e, target) => {
       const file = e.target.files[0];
       if (!file) return;
       const reader = new FileReader();
@@ -204,24 +329,96 @@
         const img = new Image();
         img.onload = () => {
           const canvas = document.createElement('canvas');
-          const scale = Math.min(1, 650 / img.width);
+          const maxW = target === 'banner' ? 800 : 650;
+          const scale = Math.min(1, maxW / img.width);
           canvas.width = img.width * scale;
           canvas.height = img.height * scale;
           canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
-          currentBase64Image = canvas.toDataURL('image/jpeg', 0.7);
-          const prev = document.getElementById('previewImg');
-          prev.src = currentBase64Image;
-          prev.style.display = 'inline-block';
+          const dataUrl = canvas.toDataURL('image/jpeg', 0.72);
+          if (target === 'prod') {
+            prodBase64 = dataUrl;
+            const prev = document.getElementById('previewImg');
+            prev.src = dataUrl; prev.style.display = 'inline-block';
+          } else if (target === 'banner') {
+            bannerBase64 = dataUrl;
+            const prev = document.getElementById('bannerPreview');
+            prev.src = dataUrl; prev.style.display = 'inline-block';
+          } else if (target === 'notif') {
+            notifBase64 = dataUrl;
+            const prev = document.getElementById('notifPreview');
+            prev.src = dataUrl; prev.style.display = 'inline-block';
+          }
         };
         img.src = event.target.result;
       };
       reader.readAsDataURL(file);
     };
 
+    // Store Save Functions
+    window.saveStoreBasic = async () => {
+      const whatsapp = document.getElementById("storeWhatsapp").value.trim().replace(/\D/g, '');
+      const newPin = document.getElementById("storePin").value.trim();
+      if (newPin.length < 4) return alert("PIN kam se kam 4 digits ka rakhein.");
+      try {
+        await setDoc(storeRef, { whatsapp, adminPin: newPin }, { merge: true });
+        adminPin = newPin;
+        alert("PIN aur WhatsApp number save ho gaye!");
+      } catch (e) { alert("Error: " + e.message); }
+    };
+
+    window.saveBanner = async () => {
+      const enabled = document.getElementById("bannerEnabled").checked;
+      const text = document.getElementById("bannerText").value.trim();
+      try {
+        await setDoc(storeRef, { banner: { enabled, text, image: bannerBase64 } }, { merge: true });
+        alert("Offer Banner save ho gaya!");
+      } catch (e) { alert("Error: " + e.message); }
+    };
+
+    function renderSpecialPickList() {
+      const box = document.getElementById("specialPickList");
+      if (!products.length) {
+        box.innerHTML = `<p style="font-size:12px; color:#64748b;">Pehle Stock tab mein items add karein.</p>`;
+        return;
+      }
+      const selected = (storeData.specialCard && storeData.specialCard.itemIds) || [];
+      box.innerHTML = products.map(p => `
+        <label class="pick-item">
+          <input type="checkbox" class="special-chk" value="${p.id}" ${selected.includes(p.id) ? 'checked' : ''} />
+          <span>${p.name} (₹${p.price}/${p.unit || 'sq.ft'})</span>
+        </label>
+      `).join('');
+    }
+
+    window.saveSpecialCard = async () => {
+      const enabled = document.getElementById("specialEnabled").checked;
+      const title = document.getElementById("specialTitle").value.trim();
+      const subtitle = document.getElementById("specialSub").value.trim();
+      const itemIds = [...document.querySelectorAll('.special-chk:checked')].map(c => c.value);
+      try {
+        await setDoc(storeRef, { specialCard: { enabled, title, subtitle, itemIds } }, { merge: true });
+        storeData.specialCard = { enabled, title, subtitle, itemIds };
+        alert("Special Collection Card save ho gaya!");
+      } catch (e) { alert("Error: " + e.message); }
+    };
+
+    window.saveNotification = async () => {
+      const enabled = document.getElementById("notifEnabled").checked;
+      const title = document.getElementById("notifTitle").value.trim();
+      const message = document.getElementById("notifMessage").value.trim();
+      try {
+        await setDoc(storeRef, {
+          notification: { enabled, title, message, image: notifBase64, id: String(Date.now()) }
+        }, { merge: true });
+        alert(enabled ? "Notification live ho gaya!" : "Notification off kar diya gaya.");
+      } catch (e) { alert("Error: " + e.message); }
+    };
+
+    // Categories
     async function loadCategories() {
       const snap = await getDocs(collection(db, "categories"));
       if (snap.empty) {
-        const defaults = ["Albeta", "Dungri", "Pure White", "Kumari", "Handicraft & Temple"];
+        const defaults = ["Albeta", "Dungri", "Pure White", "Kumari", "Handicraft & Temples"];
         for (const name of defaults) await addDoc(collection(db, "categories"), { name });
         return loadCategories();
       }
@@ -246,20 +443,19 @@
       inp.value = "";
       loadCategories();
     };
-
     window.editCategory = async (id, oldName) => {
       const newName = prompt("Category ka naya naam likhein:", oldName);
       if (!newName || !newName.trim() || newName.trim() === oldName) return;
       await updateDoc(doc(db, "categories", id), { name: newName.trim() });
       loadCategories();
     };
-
     window.deleteCategory = async (id) => {
       if (!confirm("Is category ko delete karein?")) return;
       await deleteDoc(doc(db, "categories", id));
       loadCategories();
     };
 
+    // Products
     window.saveProduct = async () => {
       const id = document.getElementById("editProdId").value;
       const name = document.getElementById("prodName").value.trim();
@@ -272,9 +468,8 @@
 
       const btn = document.getElementById("saveProdBtn");
       btn.disabled = true; btn.innerText = "Saving...";
-
       const payload = { name, category, price, unit, stock: stock || "Available", description: desc, updatedAt: serverTimestamp() };
-      if (currentBase64Image) payload.image = currentBase64Image;
+      if (prodBase64) payload.image = prodBase64;
 
       try {
         if (id) await updateDoc(doc(db, "marbles", id), payload);
@@ -297,7 +492,7 @@
       document.getElementById("prodStock").value = "";
       document.getElementById("prodDesc").value = "";
       document.getElementById("galleryInput").value = "";
-      currentBase64Image = "";
+      prodBase64 = "";
       const prev = document.getElementById("previewImg"); prev.style.display = "none"; prev.src = "";
       document.getElementById("formHeading").innerText = "+ Add New Product / Lot";
       document.getElementById("saveProdBtn").innerText = "Publish to Catalog";
@@ -319,21 +514,19 @@
               <div class="item-sub">${p.category} • ₹${p.price}/${p.unit || 'sq.ft'} • ${p.stock}</div>
             </div>
             <div class="act-btns">
-              <button class="btn-sm ${isInStock ? 'btn-stock-on' : 'btn-stock-off'}" onclick="toggleStock('${p.id}', ${isInStock})">
-                ${isInStock ? 'In Stock' : 'Sold Out'}
-              </button>
+              <button class="btn-sm ${isInStock ? 'btn-stock-on' : 'btn-stock-off'}" onclick="toggleStock('${p.id}', ${isInStock})">${isInStock ? 'In Stock' : 'Sold Out'}</button>
               <button class="btn-sm btn-edit" onclick="editProduct('${p.id}')">Edit</button>
               <button class="btn-sm btn-del" onclick="deleteProduct('${p.id}')">Del</button>
             </div>
           </div>`;
       }).join('');
+      renderSpecialPickList();
     }
 
     window.toggleStock = async (id, current) => {
       await updateDoc(doc(db, "marbles", id), { inStock: !current });
       loadProducts();
     };
-
     window.editProduct = (id) => {
       const p = products.find(x => x.id === id);
       if (!p) return;
@@ -350,13 +543,13 @@
       document.getElementById("cancelEditBtn").style.display = "block";
       window.scrollTo({ top: 0, behavior: 'smooth' });
     };
-
     window.deleteProduct = async (id) => {
       if (!confirm("Is item ko delete karein?")) return;
       await deleteDoc(doc(db, "marbles", id));
       loadProducts();
     };
 
+    // Inquiries
     async function loadInquiries() {
       const snap = await getDocs(collection(db, "inquiries"));
       const box = document.getElementById("inquiriesList");
@@ -381,17 +574,10 @@
           </div>`;
       }).join('');
     }
+    window.setInqStatus = async (id, status) => { await updateDoc(doc(db, "inquiries", id), { status }); loadInquiries(); };
+    window.delInquiry = async (id) => { if (!confirm("Inquiry delete karein?")) return; await deleteDoc(doc(db, "inquiries", id)); loadInquiries(); };
 
-    window.setInqStatus = async (id, status) => {
-      await updateDoc(doc(db, "inquiries", id), { status });
-      loadInquiries();
-    };
-    window.delInquiry = async (id) => {
-      if (!confirm("Inquiry delete karein?")) return;
-      await deleteDoc(doc(db, "inquiries", id));
-      loadInquiries();
-    };
-
+    loadStoreSettings();
     loadCategories();
     loadProducts();
   </script>
