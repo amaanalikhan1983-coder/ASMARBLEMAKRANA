@@ -7,7 +7,7 @@
   <style>
     :root { --accent: #d4af37; --bg: #f4f6f9; --card: #ffffff; --text: #1e293b; --muted: #64748b; }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
-    body { background: var(--bg); color: var(--text); padding-bottom: 90px; }
+    body { background: var(--bg); color: var(--text); padding-bottom: 95px; }
 
     header {
       background: linear-gradient(135deg, #0f172a, #1e293b);
@@ -16,40 +16,100 @@
       position: sticky;
       top: 0;
       z-index: 100;
-      box-shadow: 0 2px 10px rgba(0,0,0,0.15);
+      box-shadow: 0 2px 10px rgba(0,0,0,0.18);
     }
-    .brand-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
-    .brand-title { font-size: 18px; font-weight: 800; color: var(--accent); }
+    .brand-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .brand-title { font-size: 18px; font-weight: 800; color: var(--accent); letter-spacing: 0.3px; }
     .brand-sub { font-size: 11px; color: #cbd5e1; }
-    .badge-loc { background: rgba(255,255,255,0.12); padding: 4px 10px; border-radius: 20px; font-size: 11px; }
-    .search-box { width: 100%; padding: 10px 14px; border-radius: 10px; border: none; font-size: 14px; outline: none; background: #fff; }
+    .badge-loc { background: rgba(255,255,255,0.12); padding: 4px 10px; border-radius: 20px; font-size: 11px; white-space: nowrap; }
 
-    .cats { display: flex; gap: 8px; overflow-x: auto; padding: 12px 16px; background: #fff; border-bottom: 1px solid #e2e8f0; scrollbar-width: none; }
+    .search-row { display: flex; gap: 8px; }
+    .search-box { flex: 1; padding: 10px 14px; border-radius: 10px; border: none; font-size: 14px; outline: none; background: #fff; }
+    .sort-select {
+      padding: 0 8px; border-radius: 10px; border: none; background: #fff;
+      font-size: 12px; font-weight: 700; color: #0f172a; outline: none;
+    }
+
+    /* Trust Strip */
+    .trust-strip {
+      display: flex; gap: 10px; overflow-x: auto; padding: 8px 14px;
+      background: #1e293b; color: #f8fafc; font-size: 11px; font-weight: 600; scrollbar-width: none;
+    }
+    .trust-strip::-webkit-scrollbar { display: none; }
+    .trust-pill { white-space: nowrap; color: #fde68a; }
+
+    /* Categories */
+    .cats { display: flex; gap: 8px; overflow-x: auto; padding: 11px 14px; background: #fff; border-bottom: 1px solid #e2e8f0; scrollbar-width: none; }
     .cats::-webkit-scrollbar { display: none; }
     .cat-btn { padding: 7px 14px; border-radius: 20px; border: 1px solid #cbd5e1; background: #f8fafc; font-size: 12px; font-weight: 600; white-space: nowrap; cursor: pointer; }
     .cat-btn.active { background: #0f172a; color: var(--accent); border-color: #0f172a; }
 
+    /* Grid & Cards */
     .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; padding: 14px; }
-    .card { background: var(--card); border-radius: 12px; overflow: hidden; box-shadow: 0 2px 6px rgba(0,0,0,0.06); display: flex; flex-direction: column; }
-    .card img { width: 100%; height: 140px; object-fit: cover; background: #e2e8f0; }
+    .card {
+      background: var(--card); border-radius: 12px; overflow: hidden;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.06); display: flex; flex-direction: column; position: relative;
+    }
+    .card.sold-out { opacity: 0.72; }
+    .img-wrap { position: relative; width: 100%; height: 142px; background: #e2e8f0; cursor: zoom-in; }
+    .img-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .sold-badge {
+      position: absolute; top: 8px; left: 8px; background: rgba(185,28,28,0.92); color: #fff;
+      font-size: 10px; font-weight: 800; padding: 3px 8px; border-radius: 6px; text-transform: uppercase;
+    }
+    .zoom-hint {
+      position: absolute; bottom: 6px; right: 6px; background: rgba(15,23,42,0.7); color: #fff;
+      font-size: 10px; padding: 2px 6px; border-radius: 6px;
+    }
+
     .card-body { padding: 10px; flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
     .tag { font-size: 10px; font-weight: 700; color: #b45309; background: #fef3c7; padding: 2px 6px; border-radius: 4px; width: fit-content; margin-bottom: 4px; }
-    .title { font-size: 14px; font-weight: 700; margin-bottom: 3px; }
+    .title { font-size: 14px; font-weight: 700; margin-bottom: 2px; line-height: 1.25; }
     .meta { font-size: 11px; color: var(--muted); margin-bottom: 8px; }
-    .price-row { display: flex; justify-content: space-between; align-items: center; margin-top: auto; }
+    .price-row { display: flex; justify-content: space-between; align-items: center; margin-top: auto; gap: 4px; }
     .price { font-size: 14px; font-weight: 800; color: #0f172a; }
     .price span { font-size: 10px; font-weight: 500; color: var(--muted); }
-    .add-btn { background: #0f172a; color: var(--accent); border: none; padding: 6px 12px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .add-btn { background: #0f172a; color: var(--accent); border: none; padding: 6px 10px; border-radius: 8px; font-size: 11px; font-weight: 700; cursor: pointer; }
     .add-btn.added { background: #15803d; color: #fff; }
+    .add-btn:disabled { background: #cbd5e1; color: #64748b; cursor: not-allowed; }
+    .wa-card-btn {
+      width: 100%; margin-top: 7px; padding: 6px; border: 1px solid #16a34a; background: #f0fdf4;
+      color: #15803d; border-radius: 8px; font-size: 11px; font-weight: 700; cursor: pointer; text-align: center; text-decoration: none; display: block;
+    }
 
+    /* Shimmer Skeleton */
+    @keyframes shimmer { 0% { background-position: -300px 0; } 100% { background-position: 300px 0; } }
+    .skel {
+      background: linear-gradient(90deg, #e2e8f0 25%, #f1f5f9 50%, #e2e8f0 75%);
+      background-size: 600px 100%;
+      animation: shimmer 1.2s infinite linear;
+      border-radius: 6px;
+    }
+    .skel-img { width: 100%; height: 142px; border-radius: 0; }
+    .skel-line { height: 12px; margin-bottom: 8px; }
+
+    /* Floating Cart Bar */
     .cart-bar {
       position: fixed; bottom: 14px; left: 14px; right: 14px;
       background: #0f172a; color: #fff; padding: 14px 18px; border-radius: 14px;
       display: none; justify-content: space-between; align-items: center;
-      box-shadow: 0 6px 20px rgba(0,0,0,0.25); z-index: 200;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.28); z-index: 200;
     }
     .cart-bar button { background: var(--accent); color: #0f172a; border: none; padding: 8px 16px; border-radius: 8px; font-weight: 800; font-size: 13px; cursor: pointer; }
 
+    /* Lightbox Zoom Modal */
+    .lightbox {
+      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.92);
+      z-index: 500; flex-direction: column; justify-content: center; align-items: center; padding: 16px;
+    }
+    .lightbox img { max-width: 100%; max-height: 75vh; border-radius: 10px; object-fit: contain; }
+    .lightbox-info { color: #fff; text-align: center; margin-top: 12px; }
+    .lightbox-close {
+      position: absolute; top: 18px; right: 18px; background: rgba(255,255,255,0.18); color: #fff;
+      border: none; width: 38px; height: 38px; border-radius: 50%; font-size: 20px; cursor: pointer;
+    }
+
+    /* Order Inquiry Modal */
     .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 300; align-items: flex-end; }
     .modal-box { background: #fff; width: 100%; border-radius: 20px 20px 0 0; padding: 20px; max-height: 85vh; overflow-y: auto; }
     .item-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid #f1f5f9; font-size: 13px; }
@@ -69,17 +129,37 @@
       </div>
       <div class="badge-loc">📍 Makrana, RJ</div>
     </div>
-    <input type="text" id="searchInput" class="search-box" placeholder="Search Marble, Handicrafts, Temple..." oninput="renderList()" />
+    <div class="search-row">
+      <input type="text" id="searchInput" class="search-box" placeholder="Search Marble, Handicrafts, Temple..." oninput="renderList()" />
+      <select id="sortSelect" class="sort-select" onchange="renderList()">
+        <option value="default">Sort</option>
+        <option value="low">₹ Low→High</option>
+        <option value="high">₹ High→Low</option>
+        <option value="instock">In Stock</option>
+      </select>
+    </div>
   </header>
+
+  <div class="trust-strip">
+    <span class="trust-pill">🏭 Direct Factory Rates</span>
+    <span class="trust-pill">🚚 Pan-India Transport</span>
+    <span class="trust-pill">📹 Video Call Inspection</span>
+    <span class="trust-pill">✨ 100% Authentic Makrana</span>
+  </div>
 
   <div class="cats" id="catBar">
     <button class="cat-btn active" onclick="setCat('All', this)">All Items</button>
   </div>
 
+  <!-- Grid starts with Shimmer Skeletons -->
   <div class="grid" id="productGrid">
-    <p style="grid-column: span 2; text-align:center; padding:30px; color:#64748b;">Loading catalog...</p>
+    <div class="card"><div class="skel skel-img"></div><div class="card-body"><div class="skel skel-line" style="width:45%"></div><div class="skel skel-line" style="width:85%"></div><div class="skel skel-line" style="width:60%"></div></div></div>
+    <div class="card"><div class="skel skel-img"></div><div class="card-body"><div class="skel skel-line" style="width:45%"></div><div class="skel skel-line" style="width:80%"></div><div class="skel skel-line" style="width:55%"></div></div></div>
+    <div class="card"><div class="skel skel-img"></div><div class="card-body"><div class="skel skel-line" style="width:40%"></div><div class="skel skel-line" style="width:90%"></div><div class="skel skel-line" style="width:60%"></div></div></div>
+    <div class="card"><div class="skel skel-img"></div><div class="card-body"><div class="skel skel-line" style="width:50%"></div><div class="skel skel-line" style="width:75%"></div><div class="skel skel-line" style="width:50%"></div></div></div>
   </div>
 
+  <!-- Floating Cart Bar -->
   <div class="cart-bar" id="cartBar">
     <div>
       <div style="font-size:12px; color:#cbd5e1;"><span id="cartCount">0</span> Items Selected</div>
@@ -88,6 +168,17 @@
     <button onclick="openModal()">Book / Inquiry →</button>
   </div>
 
+  <!-- Full-Screen Photo Zoom Lightbox -->
+  <div class="lightbox" id="lightbox" onclick="closeLightbox(event)">
+    <button class="lightbox-close" onclick="closeLightbox()">✕</button>
+    <img id="lbImg" src="" alt="Preview" />
+    <div class="lightbox-info">
+      <div id="lbTitle" style="font-size:17px; font-weight:800; color:#d4af37;"></div>
+      <div id="lbMeta" style="font-size:13px; color:#e2e8f0; margin-top:4px;"></div>
+    </div>
+  </div>
+
+  <!-- Inquiry Modal -->
   <div class="modal" id="orderModal">
     <div class="modal-box">
       <button class="close-btn" onclick="closeModal()">✕</button>
@@ -106,6 +197,9 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getFirestore, collection, getDocs, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    // ⚠️ Apna WhatsApp number country code ke saath (bina +) yahan daalein:
+    const BUSINESS_WHATSAPP = "91XXXXXXXXXX";
 
     const firebaseConfig = {
       apiKey: "AIzaSyASNpSAH_61UHikJX5OWTQ7AY0-UcoJIZU",
@@ -157,33 +251,50 @@
 
     window.renderList = () => {
       const q = document.getElementById("searchInput").value.toLowerCase();
+      const sortMode = document.getElementById("sortSelect").value;
       const grid = document.getElementById("productGrid");
-      const filtered = allItems.filter(m => {
+
+      let filtered = allItems.filter(m => {
         const matchCat = selectedCat === 'All' || m.category === selectedCat;
-        const matchText = (m.name || '').toLowerCase().includes(q) || (m.category || '').toLowerCase().includes(q);
-        return matchCat && matchText;
+        const matchText = (m.name || '').toLowerCase().includes(q) || (m.category || '').toLowerCase().includes(q) || (m.description || '').toLowerCase().includes(q);
+        const matchStock = sortMode === 'instock' ? m.inStock !== false : true;
+        return matchCat && matchText && matchStock;
       });
 
+      if (sortMode === 'low') filtered.sort((a, b) => (a.price || 0) - (b.price || 0));
+      if (sortMode === 'high') filtered.sort((a, b) => (b.price || 0) - (a.price || 0));
+
       if (!filtered.length) {
-        grid.innerHTML = `<p style="grid-column:span 2;text-align:center;padding:30px;color:#64748b;">Abhi is category mein koi item nahi hai.</p>`;
+        grid.innerHTML = `<p style="grid-column:span 2;text-align:center;padding:30px;color:#64748b;">Abhi is filter mein koi item nahi hai.</p>`;
         return;
       }
 
       grid.innerHTML = filtered.map(m => {
         const inCart = !!cart[m.id];
         const unit = m.unit || 'sq.ft';
+        const isSoldOut = m.inStock === false;
+        const waMsg = encodeURIComponent(`Assalam Alaikum / Namaste, mujhe *${m.name}* (${m.category}, ₹${m.price}/${unit}) ke baare mein detail chahiye.`);
         return `
-          <div class="card">
-            <img src="${m.image || 'https://via.placeholder.com/300x200?text=AS+Marble'}" alt="${m.name}" />
+          <div class="card ${isSoldOut ? 'sold-out' : ''}">
+            <div class="img-wrap" onclick="openLightbox('${m.id}')">
+              <img src="${m.image || 'https://via.placeholder.com/300x200?text=AS+Marble'}" alt="${m.name}" loading="lazy" />
+              ${isSoldOut ? '<span class="sold-badge">Sold Out</span>' : ''}
+              <span class="zoom-hint">🔍 View</span>
+            </div>
             <div class="card-body">
-              <div class="tag">${m.category || 'Makrana'}</div>
-              <div class="title">${m.name}</div>
-              <div class="meta">${m.stock || 'Available'}${m.description ? ' • ' + m.description : ''}</div>
-              <div class="price-row">
-                <div class="price">₹${m.price}<span>/${unit}</span></div>
-                <button class="add-btn ${inCart ? 'added' : ''}" onclick="toggleItem('${m.id}')">
-                  ${inCart ? '✓ Added' : '+ Select'}
-                </button>
+              <div>
+                <div class="tag">${m.category || 'Makrana'}</div>
+                <div class="title">${m.name}</div>
+                <div class="meta">${m.stock || 'Available'}${m.description ? ' • ' + m.description : ''}</div>
+              </div>
+              <div>
+                <div class="price-row">
+                  <div class="price">₹${m.price}<span>/${unit}</span></div>
+                  <button class="add-btn ${inCart ? 'added' : ''}" ${isSoldOut ? 'disabled' : ''} onclick="toggleItem('${m.id}')">
+                    ${isSoldOut ? 'Sold' : (inCart ? '✓ Added' : '+ Select')}
+                  </button>
+                </div>
+                <a class="wa-card-btn" href="https://wa.me/${BUSINESS_WHATSAPP}?text=${waMsg}" target="_blank">💬 WhatsApp Inquiry</a>
               </div>
             </div>
           </div>
@@ -191,13 +302,26 @@
       }).join('');
     };
 
+    window.openLightbox = (id) => {
+      const m = allItems.find(x => x.id === id);
+      if (!m) return;
+      document.getElementById("lbImg").src = m.image || 'https://via.placeholder.com/400x300?text=AS+Marble';
+      document.getElementById("lbTitle").innerText = `${m.name} — ₹${m.price}/${m.unit || 'sq.ft'}`;
+      document.getElementById("lbMeta").innerText = `${m.category || ''} • ${m.stock || 'Available'}${m.description ? ' • ' + m.description : ''}`;
+      document.getElementById("lightbox").style.display = "flex";
+    };
+
+    window.closeLightbox = (e) => {
+      if (!e || e.target.id === "lightbox" || e.target.classList.contains("lightbox-close")) {
+        document.getElementById("lightbox").style.display = "none";
+      }
+    };
+
     window.toggleItem = (id) => {
-      if (cart[id]) {
-        delete cart[id];
-      } else {
+      if (cart[id]) delete cart[id];
+      else {
         const item = allItems.find(x => x.id === id);
-        const defaultQty = (item.unit === 'piece') ? 1 : 100;
-        cart[id] = { item, qty: defaultQty };
+        cart[id] = { item, qty: item.unit === 'piece' ? 1 : 100 };
       }
       updateBar();
       renderList();
@@ -215,37 +339,24 @@
 
     window.openModal = () => {
       const box = document.getElementById("cartItems");
-      const keys = Object.keys(cart);
-      box.innerHTML = keys.map(k => {
+      box.innerHTML = Object.keys(cart).map(k => {
         const { item, qty } = cart[k];
         const unit = item.unit || 'sq.ft';
         return `
           <div class="item-row">
-            <div>
-              <strong>${item.name}</strong><br/>
-              <small style="color:#64748b;">₹${item.price}/${unit}</small>
-            </div>
-            <div>
-              <input type="number" class="qty-input" value="${qty}" min="1" onchange="changeQty('${k}', this.value)" /> ${unit}
-            </div>
-          </div>
-        `;
+            <div><strong>${item.name}</strong><br/><small style="color:#64748b;">₹${item.price}/${unit}</small></div>
+            <div><input type="number" class="qty-input" value="${qty}" min="1" onchange="changeQty('${k}', this.value)" /> ${unit}</div>
+          </div>`;
       }).join('');
       calcModalTotal();
       document.getElementById("orderModal").style.display = "flex";
     };
 
-    window.changeQty = (id, val) => {
-      cart[id].qty = Math.max(1, Number(val) || 1);
-      calcModalTotal();
-      updateBar();
-    };
-
+    window.changeQty = (id, val) => { cart[id].qty = Math.max(1, Number(val) || 1); calcModalTotal(); updateBar(); };
     function calcModalTotal() {
       const total = Object.keys(cart).reduce((sum, k) => sum + (cart[k].item.price * cart[k].qty), 0);
       document.getElementById("modalTotal").innerText = total.toLocaleString('en-IN');
     }
-
     window.closeModal = () => { document.getElementById("orderModal").style.display = "none"; };
 
     window.submitInquiry = async () => {
@@ -255,29 +366,17 @@
       if (!name || !phone || !city) return alert("Kripya apna naam, mobile number aur city bharein.");
 
       const items = Object.keys(cart).map(k => ({
-        name: cart[k].item.name,
-        price: cart[k].item.price,
-        unit: cart[k].item.unit || 'sq.ft',
-        qty: cart[k].qty,
-        subtotal: cart[k].item.price * cart[k].qty
+        name: cart[k].item.name, price: cart[k].item.price, unit: cart[k].item.unit || 'sq.ft',
+        qty: cart[k].qty, subtotal: cart[k].item.price * cart[k].qty
       }));
       const totalAmount = items.reduce((s, i) => s + i.subtotal, 0);
 
       try {
         await addDoc(collection(db, "inquiries"), {
-          customerName: name,
-          phone,
-          city,
-          items,
-          totalAmount,
-          status: "New",
-          createdAt: serverTimestamp()
+          customerName: name, phone, city, items, totalAmount, status: "Pending", createdAt: serverTimestamp()
         });
         alert("Aapki inquiry AS MARBLE MAKRANA ko bhej di gayi hai!");
-        cart = {};
-        updateBar();
-        renderList();
-        closeModal();
+        cart = {}; updateBar(); renderList(); closeModal();
       } catch (e) {
         alert("Error: " + e.message);
       }
