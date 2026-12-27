@@ -3,81 +3,136 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>AS MARBLE WORK — Admin</title>
+  <title>AS MARBLE MAKRANA — Admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
-    body { background: #e2e8f0; color: #0f172a; padding: 14px; padding-bottom: 50px; }
+    :root {
+      --bg: #0B0B0B;
+      --surface: #161616;
+      --surface-2: #1f1f1f;
+      --gold: #D4AF37;
+      --gold-light: #E8C967;
+      --gold-dark: #C59B27;
+      --text: #F8F6F1;
+      --muted: #9ca3af;
+      --border: rgba(212,175,55,0.22);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding: 14px; padding-bottom: 50px; min-height: 100vh; }
 
     /* PIN Lock Screen */
     #pinOverlay {
-      position: fixed; inset: 0; background: #0f172a; z-index: 999;
+      position: fixed; inset: 0; background: #070707; z-index: 999;
       display: flex; justify-content: center; align-items: center; padding: 20px;
     }
     .pin-card {
-      background: #1e293b; color: #fff; padding: 28px 22px; border-radius: 18px;
-      width: 100%; max-width: 340px; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+      background: var(--surface); color: var(--text); padding: 28px 22px; border-radius: 20px;
+      width: 100%; max-width: 340px; text-align: center;
+      border: 1px solid rgba(212,175,55,0.35);
+      box-shadow: 0 12px 36px rgba(0,0,0,0.65);
     }
-    .pin-card h2 { color: #fbbf24; margin-bottom: 6px; font-size: 20px; }
-    .pin-card p { color: #94a3b8; font-size: 13px; margin-bottom: 18px; }
+    .pin-crest {
+      width: 58px; height: 58px; border-radius: 50%; border: 1.5px solid var(--gold);
+      display: flex; align-items: center; justify-content: center; margin: 0 auto 12px;
+      font-family: 'Playfair Display', serif; font-weight: 700; color: var(--gold); font-size: 16px;
+    }
+    .pin-card h2 { font-family: 'Playfair Display', serif; color: var(--gold); margin-bottom: 6px; font-size: 20px; }
+    .pin-card p { color: var(--muted); font-size: 12.5px; margin-bottom: 18px; }
     .pin-input {
-      width: 100%; padding: 12px; border-radius: 10px; border: 1px solid #334155;
-      background: #0f172a; color: #fff; text-align: center; font-size: 20px; letter-spacing: 6px; margin-bottom: 14px; outline: none;
+      width: 100%; padding: 12px; border-radius: 12px; border: 1px solid var(--border);
+      background: #0B0B0B; color: var(--gold); text-align: center; font-size: 22px; letter-spacing: 6px; margin-bottom: 14px; outline: none;
     }
+    .pin-input:focus { border-color: var(--gold); }
 
     .top-bar {
-      background: #0f172a; color: #fff; padding: 18px; border-radius: 16px;
-      margin-bottom: 16px; box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+      background: linear-gradient(135deg, #161616, #0f0e0b);
+      color: var(--text); padding: 18px; border-radius: 18px;
+      margin-bottom: 16px; border: 1px solid var(--border);
+      box-shadow: 0 6px 18px rgba(0,0,0,0.4);
     }
-    .top-bar-row { display: flex; justify-content: space-between; align-items: center; }
-    .top-bar h1 { font-size: 19px; color: #fbbf24; font-weight: 800; }
-    .top-bar p { font-size: 12px; color: #94a3b8; margin-top: 3px; }
-    .lock-btn { background: #334155; color: #fff; border: none; padding: 6px 10px; border-radius: 8px; font-size: 11px; font-weight: 700; cursor: pointer; }
+    .top-bar-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .top-bar h1 { font-family: 'Playfair Display', serif; font-size: 18px; color: var(--gold); font-weight: 700; letter-spacing: 0.4px; }
+    .top-bar p { font-size: 11.5px; color: var(--muted); margin-top: 3px; }
+    .lock-btn {
+      background: rgba(212,175,55,0.12); color: var(--gold); border: 1px solid rgba(212,175,55,0.35);
+      padding: 6px 11px; border-radius: 10px; font-size: 11px; font-weight: 700; cursor: pointer; white-space: nowrap;
+    }
     .nav-tabs { display: flex; gap: 6px; margin-top: 14px; flex-wrap: wrap; }
-    .tab-btn { padding: 8px 12px; border-radius: 10px; border: none; font-size: 12px; font-weight: 700; cursor: pointer; background: #1e293b; color: #cbd5e1; }
-    .tab-btn.active { background: #f59e0b; color: #0f172a; }
+    .tab-btn {
+      padding: 8px 13px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.08);
+      font-size: 12px; font-weight: 600; cursor: pointer; background: var(--surface-2); color: #cbd5e1;
+    }
+    .tab-btn.active {
+      background: linear-gradient(135deg, #E8C967, #D4AF37, #C59B27);
+      color: #0B0B0B; border-color: var(--gold); font-weight: 700;
+    }
 
-    .card { background: #fff; border-radius: 16px; padding: 18px; margin-bottom: 16px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
-    .card h2 { font-size: 16px; margin-bottom: 12px; color: #0f172a; }
-    .input, select, textarea { width: 100%; padding: 12px; margin-bottom: 12px; border: 1px solid #cbd5e1; border-radius: 10px; font-size: 14px; background: #fff; outline: none; }
+    .card {
+      background: var(--surface); border-radius: 16px; padding: 18px;
+      margin-bottom: 16px; border: 1px solid rgba(255,255,255,0.08);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.28);
+    }
+    .card h2 { font-family: 'Playfair Display', serif; font-size: 16px; margin-bottom: 12px; color: var(--gold); }
+    .input, select, textarea {
+      width: 100%; padding: 12px; margin-bottom: 12px; border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 10px; font-size: 14px; background: #0B0B0B; color: var(--text); outline: none;
+    }
+    .input:focus, select:focus, textarea:focus { border-color: var(--gold); }
     .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 
     .toggle-row {
       display: flex; justify-content: space-between; align-items: center;
-      background: #f1f5f9; padding: 11px 12px; border-radius: 10px; margin-bottom: 12px; font-size: 13px; font-weight: 700;
+      background: #0B0B0B; padding: 11px 12px; border-radius: 10px; margin-bottom: 12px;
+      font-size: 13px; font-weight: 600; border: 1px solid rgba(255,255,255,0.08);
     }
-    .toggle-row input[type="checkbox"] { width: 20px; height: 20px; accent-color: #0f172a; cursor: pointer; }
+    .toggle-row input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--gold); cursor: pointer; }
 
-    .upload-box { border: 2px dashed #cbd5e1; border-radius: 12px; padding: 14px; text-align: center; margin-bottom: 12px; background: #f8fafc; cursor: pointer; }
-    .upload-box img { max-width: 100%; max-height: 160px; border-radius: 8px; margin-top: 8px; display: none; object-fit: cover; }
+    .upload-box {
+      border: 1.5px dashed rgba(212,175,55,0.45); border-radius: 12px; padding: 14px;
+      text-align: center; margin-bottom: 12px; background: rgba(212,175,55,0.05); cursor: pointer;
+    }
+    .upload-box img { max-width: 100%; max-height: 160px; border-radius: 8px; margin-top: 8px; display: none; object-fit: cover; border: 1px solid var(--border); }
 
-    .btn-primary { width: 100%; padding: 13px; background: #0f172a; color: #fbbf24; border: none; border-radius: 12px; font-size: 14px; font-weight: 800; cursor: pointer; }
-    .btn-green { width: 100%; padding: 13px; background: #15803d; color: #fff; border: none; border-radius: 12px; font-size: 14px; font-weight: 800; cursor: pointer; }
+    .btn-primary {
+      width: 100%; padding: 13px;
+      background: linear-gradient(135deg, #E8C967, #D4AF37, #C59B27);
+      color: #0B0B0B; border: none; border-radius: 12px; font-size: 14px; font-weight: 800; cursor: pointer;
+    }
+    .btn-green {
+      width: 100%; padding: 13px; background: #15803d; color: #fff;
+      border: none; border-radius: 12px; font-size: 14px; font-weight: 800; cursor: pointer;
+    }
     .btn-primary:disabled, .btn-green:disabled { opacity: 0.6; }
 
     .pick-list {
-      max-height: 220px; overflow-y: auto; border: 1px solid #cbd5e1;
-      border-radius: 10px; padding: 8px; margin-bottom: 12px; background: #f8fafc;
+      max-height: 220px; overflow-y: auto; border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 10px; padding: 8px; margin-bottom: 12px; background: #0B0B0B;
     }
     .pick-item {
       display: flex; align-items: center; gap: 10px; padding: 8px 6px;
-      border-bottom: 1px solid #e2e8f0; font-size: 13px; font-weight: 600;
+      border-bottom: 1px solid rgba(255,255,255,0.06); font-size: 13px; font-weight: 500;
     }
     .pick-item:last-child { border-bottom: none; }
-    .pick-item input { width: 18px; height: 18px; accent-color: #0f172a; }
+    .pick-item input { width: 18px; height: 18px; accent-color: var(--gold); }
 
-    .list-item { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid #f1f5f9; gap: 10px; }
+    .list-item {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 12px 0; border-bottom: 1px solid rgba(255,255,255,0.08); gap: 10px;
+    }
     .list-item:last-child { border-bottom: none; }
-    .thumb { width: 54px; height: 54px; border-radius: 8px; object-fit: cover; background: #e2e8f0; flex-shrink: 0; }
-    .item-info { flex: 1; }
-    .item-title { font-weight: 700; font-size: 14px; }
-    .item-sub { font-size: 12px; color: #64748b; margin-top: 2px; }
+    .thumb { width: 54px; height: 54px; border-radius: 10px; object-fit: cover; background: #222; flex-shrink: 0; border: 1px solid var(--border); }
+    .item-info { flex: 1; min-width: 0; }
+    .item-title { font-weight: 700; font-size: 14px; color: var(--text); }
+    .item-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
 
     .act-btns { display: flex; gap: 5px; flex-wrap: wrap; justify-content: flex-end; }
     .btn-sm { padding: 6px 9px; border-radius: 8px; border: none; font-size: 11px; font-weight: 700; cursor: pointer; }
-    .btn-edit { background: #e0f2fe; color: #0369a1; }
-    .btn-del { background: #fee2e2; color: #b91c1c; }
-    .btn-stock-on { background: #dcfce7; color: #15803d; }
-    .btn-stock-off { background: #fee2e2; color: #b91c1c; }
+    .btn-edit { background: rgba(212,175,55,0.16); color: var(--gold); border: 1px solid rgba(212,175,55,0.3); }
+    .btn-del { background: rgba(185,28,28,0.2); color: #fca5a5; border: 1px solid rgba(185,28,28,0.35); }
+    .btn-stock-on { background: rgba(21,128,61,0.22); color: #86efac; border: 1px solid rgba(21,128,61,0.4); }
+    .btn-stock-off { background: rgba(185,28,28,0.2); color: #fca5a5; border: 1px solid rgba(185,28,28,0.35); }
 
     .section { display: none; }
     .section.active { display: block; }
@@ -88,7 +143,8 @@
   <!-- PIN Lock Overlay -->
   <div id="pinOverlay">
     <div class="pin-card">
-      <h2>🔒 AS MARBLE Admin</h2>
+      <div class="pin-crest">ASM</div>
+      <h2>AS MARBLE Admin</h2>
       <p>Enter your PIN to unlock</p>
       <input type="password" id="pinInput" class="pin-input" maxlength="6" placeholder="••••" inputmode="numeric" />
       <button class="btn-primary" onclick="checkPin()">Unlock Panel</button>
@@ -98,8 +154,8 @@
   <div class="top-bar">
     <div class="top-bar-row">
       <div>
-        <h1>AS MARBLE WORK — Admin</h1>
-        <p>Marble, Handicrafts, Categories, Inquiries & Store</p>
+        <h1>AS MARBLE MAKRANA</h1>
+        <p>Admin Panel • Stock, Categories, Inquiries & Store</p>
       </div>
       <button class="lock-btn" onclick="lockAdmin()">🔒 Lock</button>
     </div>
@@ -127,19 +183,19 @@
       </div>
       <input type="text" id="prodStock" class="input" placeholder="Lot Size / Stock (e.g. 2500 sq.ft or 5 pcs)" />
       <div class="upload-box" onclick="document.getElementById('galleryInput').click()">
-        <div style="font-weight:700; font-size:13px; color:#0f172a;">📷 Tap to Select Photo from Gallery</div>
-        <div style="font-size:11px; color:#64748b; margin-top:2px;">Direct phone photo upload</div>
+        <div style="font-weight:700; font-size:13px; color:#D4AF37;">📷 Tap to Select Photo from Gallery</div>
+        <div style="font-size:11px; color:#9ca3af; margin-top:2px;">Direct phone photo upload</div>
         <input type="file" id="galleryInput" accept="image/*" style="display:none" onchange="handleImageSelect(event, 'prod')" />
         <img id="previewImg" alt="Preview" />
       </div>
       <textarea id="prodDesc" rows="2" placeholder="Description (polish, size, thickness, carving...)"></textarea>
       <button class="btn-primary" id="saveProdBtn" onclick="saveProduct()">Publish to Catalog</button>
-      <button id="cancelEditBtn" style="display:none; width:100%; margin-top:8px; padding:10px; border:none; border-radius:10px; background:#cbd5e1; font-weight:700;" onclick="resetProdForm()">Cancel Edit</button>
+      <button id="cancelEditBtn" style="display:none; width:100%; margin-top:8px; padding:10px; border:1px solid rgba(255,255,255,0.15); border-radius:10px; background:#222; color:#fff; font-weight:700;" onclick="resetProdForm()">Cancel Edit</button>
     </div>
 
     <div class="card">
       <h2>Live Catalog Items</h2>
-      <div id="liveProductsList"><p style="color:#64748b; font-size:13px;">Loading items...</p></div>
+      <div id="liveProductsList"><p style="color:#9ca3af; font-size:13px;">Loading items...</p></div>
     </div>
   </div>
 
@@ -158,24 +214,22 @@
   <!-- TAB 3: INQUIRIES -->
   <div id="tab-inquiries" class="section">
     <div class="card">
-      <h2>Customer Inquiries</h2>
-      <div id="inquiriesList"><p style="color:#64748b; font-size:13px;">Loading inquiries...</p></div>
+      <h2>Customer Inquiries & Orders</h2>
+      <div id="inquiriesList"><p style="color:#9ca3af; font-size:13px;">Loading inquiries...</p></div>
     </div>
   </div>
 
   <!-- TAB 4: STORE SETTINGS -->
   <div id="tab-store" class="section">
-    <!-- Security & WhatsApp -->
     <div class="card">
       <h2>🔐 Security & WhatsApp Number</h2>
-      <label style="font-size:12px; font-weight:700; color:#475569;">WhatsApp Inquiry Number (with 91, no +)</label>
+      <label style="font-size:12px; font-weight:600; color:#9ca3af; display:block; margin-bottom:5px;">WhatsApp Inquiry Number (with 91, no +)</label>
       <input type="tel" id="storeWhatsapp" class="input" placeholder="e.g. 919876543210" />
-      <label style="font-size:12px; font-weight:700; color:#475569;">Change Admin PIN (4–6 digits)</label>
+      <label style="font-size:12px; font-weight:600; color:#9ca3af; display:block; margin-bottom:5px;">Change Admin PIN (4–6 digits)</label>
       <input type="password" id="storePin" class="input" maxlength="6" inputmode="numeric" placeholder="New Admin PIN" />
       <button class="btn-primary" onclick="saveStoreBasic()">Save PIN & WhatsApp</button>
     </div>
 
-    <!-- Offer Banner -->
     <div class="card">
       <h2>🎉 Offer Home Banner (Gallery + On/Off)</h2>
       <div class="toggle-row">
@@ -184,14 +238,13 @@
       </div>
       <input type="text" id="bannerText" class="input" placeholder="Banner Text (e.g. New Makrana Albeta Lots Ready!)" />
       <div class="upload-box" onclick="document.getElementById('bannerInput').click()">
-        <div style="font-weight:700; font-size:13px; color:#0f172a;">🖼 Choose Offer Banner from Gallery</div>
+        <div style="font-weight:700; font-size:13px; color:#D4AF37;">🖼 Choose Offer Banner from Gallery</div>
         <input type="file" id="bannerInput" accept="image/*" style="display:none" onchange="handleImageSelect(event, 'banner')" />
         <img id="bannerPreview" alt="Banner Preview" />
       </div>
       <button class="btn-green" onclick="saveBanner()">Save Offer Banner</button>
     </div>
 
-    <!-- Special Item Card -->
     <div class="card">
       <h2>✨ Special Collection Card (On/Off)</h2>
       <div class="toggle-row">
@@ -200,12 +253,11 @@
       </div>
       <input type="text" id="specialTitle" class="input" placeholder="Card Heading (e.g. 🔥 TODAY SPECIAL)" />
       <input type="text" id="specialSub" class="input" placeholder="Subtitle (e.g. Direct Factory Rates)" />
-      <div style="font-size:12px; font-weight:700; color:#475569; margin-bottom:6px;">Select 3–4 items to highlight:</div>
-      <div class="pick-list" id="specialPickList"><p style="font-size:12px; color:#64748b;">Loading items...</p></div>
+      <div style="font-size:12px; font-weight:600; color:#9ca3af; margin-bottom:6px;">Select 3–4 items to highlight:</div>
+      <div class="pick-list" id="specialPickList"><p style="font-size:12px; color:#9ca3af;">Loading items...</p></div>
       <button class="btn-primary" onclick="saveSpecialCard()">Save Special Card</button>
     </div>
 
-    <!-- Customer Notification -->
     <div class="card">
       <h2>🔔 Customer Notification (With Image)</h2>
       <div class="toggle-row">
@@ -215,7 +267,7 @@
       <input type="text" id="notifTitle" class="input" placeholder="Notification Title (e.g. Fresh Stock Alert!)" />
       <textarea id="notifMessage" rows="2" placeholder="Message for customers..."></textarea>
       <div class="upload-box" onclick="document.getElementById('notifInput').click()">
-        <div style="font-weight:700; font-size:13px; color:#0f172a;">📷 Choose Notification Image from Gallery</div>
+        <div style="font-weight:700; font-size:13px; color:#D4AF37;">📷 Choose Notification Image from Gallery</div>
         <input type="file" id="notifInput" accept="image/*" style="display:none" onchange="handleImageSelect(event, 'notif')" />
         <img id="notifPreview" alt="Notification Preview" />
       </div>
@@ -317,10 +369,9 @@
       document.getElementById('tab-' + tab).classList.add('active');
       btn.classList.add('active');
       if (tab === 'inquiries') loadInquiries();
-      if (tab === 'store') { renderSpecialPickList(); }
+      if (tab === 'store') renderSpecialPickList();
     };
 
-    // Universal Gallery Image Compressor
     window.handleImageSelect = (e, target) => {
       const file = e.target.files[0];
       if (!file) return;
@@ -354,7 +405,6 @@
       reader.readAsDataURL(file);
     };
 
-    // Store Save Functions
     window.saveStoreBasic = async () => {
       const whatsapp = document.getElementById("storeWhatsapp").value.trim().replace(/\D/g, '');
       const newPin = document.getElementById("storePin").value.trim();
@@ -378,7 +428,7 @@
     function renderSpecialPickList() {
       const box = document.getElementById("specialPickList");
       if (!products.length) {
-        box.innerHTML = `<p style="font-size:12px; color:#64748b;">Pehle Stock tab mein items add karein.</p>`;
+        box.innerHTML = `<p style="font-size:12px; color:#9ca3af;">Pehle Stock tab mein items add karein.</p>`;
         return;
       }
       const selected = (storeData.specialCard && storeData.specialCard.itemIds) || [];
@@ -414,7 +464,6 @@
       } catch (e) { alert("Error: " + e.message); }
     };
 
-    // Categories
     async function loadCategories() {
       const snap = await getDocs(collection(db, "categories"));
       if (snap.empty) {
@@ -455,7 +504,6 @@
       loadCategories();
     };
 
-    // Products
     window.saveProduct = async () => {
       const id = document.getElementById("editProdId").value;
       const name = document.getElementById("prodName").value.trim();
@@ -503,12 +551,12 @@
       const snap = await getDocs(collection(db, "marbles"));
       products = snap.docs.map(d => ({ id: d.id, ...d.data() }));
       const list = document.getElementById("liveProductsList");
-      if (!products.length) { list.innerHTML = `<p style="color:#64748b; font-size:13px;">No products added yet.</p>`; return; }
+      if (!products.length) { list.innerHTML = `<p style="color:#9ca3af; font-size:13px;">No products added yet.</p>`; return; }
       list.innerHTML = products.map(p => {
         const isInStock = p.inStock !== false;
         return `
           <div class="list-item">
-            <img class="thumb" src="${p.image || 'https://via.placeholder.com/100?text=Marble'}" />
+            <img class="thumb" src="${p.image || 'https://placehold.co/100x100/161616/D4AF37?text=ASM'}" />
             <div class="item-info">
               <div class="item-title">${p.name}</div>
               <div class="item-sub">${p.category} • ₹${p.price}/${p.unit || 'sq.ft'} • ${p.stock}</div>
@@ -549,11 +597,10 @@
       loadProducts();
     };
 
-    // Inquiries
     async function loadInquiries() {
       const snap = await getDocs(collection(db, "inquiries"));
       const box = document.getElementById("inquiriesList");
-      if (snap.empty) { box.innerHTML = `<p style="color:#64748b; font-size:13px;">Abhi tak koi customer inquiry nahi aayi hai.</p>`; return; }
+      if (snap.empty) { box.innerHTML = `<p style="color:#9ca3af; font-size:13px;">Abhi tak koi customer inquiry nahi aayi hai.</p>`; return; }
       box.innerHTML = snap.docs.map(d => {
         const inq = d.data();
         const status = inq.status || "Pending";
@@ -561,11 +608,11 @@
         return `
           <div class="list-item" style="flex-direction:column; align-items:flex-start;">
             <div style="display:flex; justify-content:space-between; width:100%; align-items:center;">
-              <strong>${inq.customerName} (${inq.city})</strong>
-              <strong style="color:#15803d;">₹${(inq.totalAmount || 0).toLocaleString('en-IN')}</strong>
+              <strong style="color:#F8F6F1;">${inq.customerName} (${inq.city})</strong>
+              <strong style="color:#D4AF37;">₹${(inq.totalAmount || 0).toLocaleString('en-IN')}</strong>
             </div>
-            <div class="item-sub">📞 <a href="tel:${inq.phone}">${inq.phone}</a> • Status: <b>${status}</b></div>
-            <div class="item-sub" style="color:#0f172a; margin:4px 0;">Items: ${itemsText}</div>
+            <div class="item-sub">📞 <a href="tel:${inq.phone}" style="color:#86efac;">${inq.phone}</a> • Status: <b style="color:#F8F6F1;">${status}</b></div>
+            <div class="item-sub" style="color:#e5e7eb; margin:4px 0;">Items: ${itemsText}</div>
             <div class="act-btns">
               <button class="btn-sm btn-edit" onclick="setInqStatus('${d.id}', 'Call Done')">Call Done</button>
               <button class="btn-sm btn-stock-on" onclick="setInqStatus('${d.id}', 'Closed')">Deal Closed</button>
